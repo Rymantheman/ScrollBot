@@ -3,6 +3,9 @@ import logging
 import os
 from discord.ext import commands
 import json
+from discord.ui import View, Button
+
+import typing
 
 intents = discord.Intents.all()
 intents.typing = False
@@ -11,6 +14,24 @@ intents.message_content = True
 intents.members = True
 
 bot = commands.Bot(command_prefix="!", intents=intents)
+
+class QuizView(discord.ui.View):
+    def __init__(self, question, correct_answer):
+        super().__init__(timeout=60)
+        self.correct_answer = correct_answer
+
+
+
+    
+    async def on_timeout(self) -> None:
+        for button in self.children:
+            button.disabled = True
+
+        if self.message:
+            await self.message.edit(view=self)
+
+
+    
 
 try:
     with open("actives_list.json", encoding='utf-8') as AL:
